@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DFAMin — DFA Minimization Learning Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="titlebar">
+  <div class="titlebar-brand">DFA<span class="accent">Min</span></div>
+  <nav class="titlebar-nav">
+    <button class="nav-tab active" data-tab="theory"     onclick="switchTab('theory',this)">Theory</button>
+    <button class="nav-tab"        data-tab="howworks"   onclick="switchTab('howworks',this)">How This Tool Works</button>
+    <button class="nav-tab"        data-tab="inputdfa"   onclick="switchTab('inputdfa',this)">Input DFA</button>
+    <button class="nav-tab"        data-tab="visualizer" onclick="switchTab('visualizer',this)">Visualizer</button>
+    <button class="nav-tab"        data-tab="tablefill"  onclick="switchTab('tablefill',this)">Table-Filling Method</button>
+  </nav>
+</header>
+
+<main class="main-area">
+
+  <!-- THEORY -->
+  <section id="tab-theory" class="tab-panel active">
+    <div class="theory-scroll">
+      <div class="theory-eyebrow">Foundation + Process</div>
+      <h2 class="theory-heading">Theory of DFA Minimization</h2>
+      <div class="theory-grid">
+        <div class="tc tc1"><div class="tc-icon">∅</div><h3>What is a DFA?</h3><p>A Deterministic Finite Automaton is a 5-tuple (Q, Σ, δ, q₀, F). It reads symbols one by one and deterministically transitions between states. A string is accepted iff the final state is in F.</p></div>
+        <div class="tc tc2"><div class="tc-icon">≡</div><h3>Distinguishability</h3><p>Two states p, q are <em>distinguishable</em> if ∃ string w such that exactly one of δ*(p,w) and δ*(q,w) is in F. Otherwise they are <em>equivalent</em> and can be merged.</p></div>
+        <div class="tc tc3"><div class="tc-icon">⊢</div><h3>Myhill–Nerode Theorem</h3><p>A language L is regular iff its Myhill–Nerode equivalence classes are finite. The number of classes equals the minimum states needed — guaranteed unique up to isomorphism.</p></div>
+        <div class="tc tc4"><div class="tc-icon">Π</div><h3>Partition Refinement</h3><p>Start with Π = {F, Q\F}. Repeatedly split groups where members transition to <em>different</em> groups on some symbol. Stop when stable. Each final group → one state.</p></div>
+        <div class="tc tc5"><div class="tc-icon">▦</div><h3>Table-Filling Method</h3><p>Build an n×n distinguishability table. Mark (p,q) if one is final and one isn't. Propagate: mark (p,q) if (δ(p,a), δ(q,a)) is marked for some a. Unmarked pairs → equivalent.</p></div>
+        <div class="tc tc6"><div class="tc-icon">⟳</div><h3>Remove Unreachable States</h3><p>BFS/DFS from the start state. Any state never visited is unreachable — discard it. These states contribute nothing to the language and are eliminated first.</p></div>
+        <div class="tc tc7"><div class="tc-icon">01</div><h3>Initial Partition: F vs Q\F</h3><p>Split all states into two groups — accept states and reject states. They're trivially distinguishable by the empty string ε. No accept state can be equivalent to any reject state.</p></div>
+        <div class="tc tc8"><div class="tc-icon">✦</div><h3>Why It Matters</h3><p>Minimal DFAs are canonical — two regular expressions describe the same language iff their minimal DFAs are isomorphic. Used in lexers, pattern matching, and formal verification.</p></div>
+        <div class="tc tc9"><div class="tc-icon">O(n)</div><h3>Complexity</h3><p>Table-filling runs in O(n²·|Σ|). Hopcroft's optimized algorithm achieves O(n log n·|Σ|). Both produce the unique canonical minimal DFA for the input language.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW THIS TOOL WORKS -->
+  <section id="tab-howworks" class="tab-panel">
+    <div class="hw-scroll">
+      <div class="theory-eyebrow">User Guide</div>
+      <h2 class="theory-heading">How This Tool Works</h2>
+      <div class="hw-grid">
+
+        <div class="hw-card hw-full">
+          <div class="hw-card-header">
+            <div class="hw-num">01</div>
+            <div>
+              <div class="hw-card-title">Getting Started — Input DFA</div>
+              <div class="hw-card-sub">Tab: Input DFA</div>
+            </div>
+          </div>
+          <p>Begin by defining your DFA in the <strong>Input DFA</strong> tab. You can either pick one of the five preset examples by clicking any example card on the left, or type your own DFA manually. The preview canvas on the right updates live as you type, giving you an instant visual of the graph you are building.</p>
+          <div class="hw-fields">
+            <div class="hw-field"><span class="hw-field-name">States</span><span class="hw-field-desc">Comma-separated list of all state names, e.g. <code>q0,q1,q2,q3</code></span></div>
+            <div class="hw-field"><span class="hw-field-name">Alphabet</span><span class="hw-field-desc">Input symbols, e.g. <code>a,b</code> or <code>0,1</code></span></div>
+            <div class="hw-field"><span class="hw-field-name">Start state</span><span class="hw-field-desc">The single initial state, e.g. <code>q0</code>. Must be in the states list.</span></div>
+            <div class="hw-field"><span class="hw-field-name">Final states</span><span class="hw-field-desc">Accepting states, comma-separated. Double-ring nodes in the graph.</span></div>
+            <div class="hw-field"><span class="hw-field-name">Transitions</span><span class="hw-field-desc">One per line in format <code>from,symbol,to</code> — e.g. <code>q0,a,q1</code></span></div>
+          </div>
+          <p style="margin-top:10px">Once your DFA is defined, click <strong>Run Minimization →</strong> (below the preview). The tool will validate your input, compute the minimal DFA, and automatically switch you to the Visualizer tab.</p>
+        </div>
+
+        <div class="hw-card">
+          <div class="hw-card-header">
+            <div class="hw-num">02</div>
+            <div>
+              <div class="hw-card-title">Step Visualizer</div>
+              <div class="hw-card-sub">Tab: Visualizer</div>
+            </div>
+          </div>
+          <p>The Visualizer walks you through the partition refinement algorithm one step at a time. The screen is split into two sides:</p>
+          <ul class="hw-list">
+            <li><strong>Left (65%):</strong> Two DFA graphs — the original on the left and the minimized version on the right. State colours correspond to their current partition group. Below the graphs, a WHAT / WHY / HOW panel explains the current step, and coloured pills show the current partition groups.</li>
+            <li><strong>Right (35%):</strong> A live transition table that highlights the states and symbols relevant to the current step. Below it, a Result box shows the final state count, formal 5-tuple (Q, q₀, F), and which states were merged.</li>
+          </ul>
+        </div>
+
+        <div class="hw-card">
+          <div class="hw-card-header">
+            <div class="hw-num">03</div>
+            <div>
+              <div class="hw-card-title">Playback Controls</div>
+              <div class="hw-card-sub">Toolbar at the top of the Visualizer</div>
+            </div>
+          </div>
+          <div class="hw-controls-list">
+            <div class="hw-ctrl"><span class="hw-ctrl-btn">↺</span><span>Restart — jump back to step 1</span></div>
+            <div class="hw-ctrl"><span class="hw-ctrl-btn">‹ Prev</span><span>Go to the previous step</span></div>
+            <div class="hw-ctrl"><span class="hw-ctrl-btn hw-ctrl-play">▶ Play</span><span>Auto-play through all steps. Click again to pause.</span></div>
+            <div class="hw-ctrl"><span class="hw-ctrl-btn">Next ›</span><span>Advance to the next step</span></div>
+            <div class="hw-ctrl"><span class="hw-ctrl-btn">Speed ──</span><span>Drag left for slower, right for faster auto-play</span></div>
+          </div>
+          <p style="margin-top:10px">The progress bar below the toolbar fills as you advance. The step counter (e.g. <code>Step 3 / 7</code>) always shows your exact position.</p>
+        </div>
+
+        <div class="hw-card">
+          <div class="hw-card-header">
+            <div class="hw-num">04</div>
+            <div>
+              <div class="hw-card-title">Table-Filling Method</div>
+              <div class="hw-card-sub">Tab: Table-Filling Method</div>
+            </div>
+          </div>
+          <p>This tab shows the Myhill–Nerode table-filling algorithm as a complement to the partition visualizer. The n×n table has one row and column per reachable state.</p>
+          <ul class="hw-list">
+            <li><strong>✗ (red)</strong> — this pair of states is distinguishable</li>
+            <li><strong>≡ (green)</strong> — this pair is equivalent and can be merged</li>
+            <li><strong>— (grey)</strong> — same state, diagonal entry</li>
+          </ul>
+          <p style="margin-top:8px">The right panel lists every marking step with the pairs that were marked and why. Equivalent pairs are listed below — they correspond exactly to the groups in the partition refinement result.</p>
+        </div>
+
+        <div class="hw-card">
+          <div class="hw-card-header">
+            <div class="hw-num">05</div>
+            <div>
+              <div class="hw-card-title">Reading the DFA Graphs</div>
+              <div class="hw-card-sub">Graph legend</div>
+            </div>
+          </div>
+          <ul class="hw-list">
+            <li><strong>Green arrow →</strong> points to the start state</li>
+            <li><strong>Double ring</strong> marks an accepting (final) state</li>
+            <li><strong>Node colour</strong> indicates the partition group the state currently belongs to. All states of the same colour are in the same equivalence class at that step.</li>
+            <li><strong>Red glow</strong> on a node means it is part of the group currently being split</li>
+            <li><strong>Edge labels</strong> show the input symbol for that transition</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- INPUT DFA -->
+  <section id="tab-inputdfa" class="tab-panel">
+    <div class="input-layout">
+      <div class="input-left">
+        <div class="inp-sec-lbl">Choose an example</div>
+        <div class="examples-list">
+          <div class="ex-card" onclick="loadExample(0)"><span class="ex-name">Classic 5-state DFA</span><span class="ex-desc">q0–q4, {a,b}, two redundant states merge</span></div>
+          <div class="ex-card" onclick="loadExample(1)"><span class="ex-name">Redundant states</span><span class="ex-desc">q0–q3, {0,1}, q2 and q0 are equivalent</span></div>
+          <div class="ex-card" onclick="loadExample(2)"><span class="ex-name">Already minimal</span><span class="ex-desc">q0–q2, {a,b}, no states can be merged</span></div>
+          <div class="ex-card" onclick="loadExample(3)"><span class="ex-name">6-state DFA</span><span class="ex-desc">States a–f, {0,1}, multiple merges possible</span></div>
+          <div class="ex-card" onclick="loadExample(4)"><span class="ex-name">Even-length strings</span><span class="ex-desc">q0–q1, accepts strings of even length</span></div>
+        </div>
+        <div class="inp-sec-lbl" style="margin-top:14px">Define your own</div>
+        <div id="input-error" class="error-banner" style="display:none"></div>
+        <div class="form-row">
+          <div class="form-field"><label>States <span class="hint">comma-separated</span></label><input type="text" id="inp-states" placeholder="q0,q1,q2,q3"></div>
+          <div class="form-field"><label>Alphabet <span class="hint">comma-separated</span></label><input type="text" id="inp-alpha" placeholder="a,b"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-field"><label>Start state</label><input type="text" id="inp-start" placeholder="q0"></div>
+          <div class="form-field"><label>Final states <span class="hint">comma-separated</span></label><input type="text" id="inp-finals" placeholder="q2,q3"></div>
+        </div>
+        <div class="form-field" style="flex:1;display:flex;flex-direction:column;min-height:0">
+          <label>Transitions <span class="hint">one per line: from,symbol,to</span></label>
+          <textarea id="inp-trans" style="flex:1;min-height:0" placeholder="q0,a,q1&#10;q0,b,q2&#10;..."></textarea>
+        </div>
+      </div>
+      <div class="input-right">
+        <div class="inp-sec-lbl">DFA Preview</div>
+        <div class="canvas-box">
+          <canvas id="preview-canvas" width="420" height="400"></canvas>
+          <div class="canvas-overlay" id="preview-overlay"><span>Define a DFA above to preview</span></div>
+        </div>
+        <div class="preview-legend">
+          <div class="leg-item"><div class="leg-dot ld-start"></div>Start state</div>
+          <div class="leg-item"><div class="leg-dot ld-accept"></div>Accept (double ring)</div>
+          <div class="leg-item"><div class="leg-dot ld-reject"></div>Non-accept</div>
+        </div>
+        <button class="btn-run" onclick="runMinimization()">Run Minimization →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISUALIZER -->
+  <section id="tab-visualizer" class="tab-panel viz-panel">
+    <div id="viz-empty" class="empty-state">
+      <div class="empty-icon">⟳</div>
+      <div class="empty-title">No DFA loaded</div>
+      <div class="empty-sub">Go to <strong>Input DFA</strong> and click <strong>Run Minimization</strong>.</div>
+    </div>
+    <div id="viz-loaded" class="viz-loaded-wrap">
+
+      <!-- Playback bar -->
+      <div class="playback-bar">
+        <button class="pb-btn" onclick="resetViz()" title="Restart">↺</button>
+        <button class="pb-btn" id="pb-prev" onclick="stepBack()">‹ Prev</button>
+        <button class="pb-btn pb-play" id="pb-play" onclick="togglePlay()">▶ Play</button>
+        <button class="pb-btn" id="pb-next" onclick="stepForward()">Next ›</button>
+        <div class="pb-speed">
+          <span>Speed</span>
+          <input type="range" id="speed-slider" min="400" max="3000" value="1800" step="100" oninput="updateSpeed(this.value)">
+        </div>
+        <span class="pb-counter" id="step-info">Step 1 / 1</span>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <!-- Body -->
+      <div class="viz-body">
+        <!-- LEFT 65% -->
+        <div class="viz-left">
+          <div class="graphs-row">
+            <div class="graph-box">
+              <div class="graph-lbl">Original DFA</div>
+              <canvas id="canvas-orig"></canvas>
+            </div>
+            <div class="graph-box">
+              <div class="graph-lbl" id="min-lbl">Minimized DFA</div>
+              <canvas id="canvas-min"></canvas>
+            </div>
+          </div>
+          <div class="step-explain">
+            <div class="exp-chunk"><span class="exp-tag etag-what">WHAT</span><span class="exp-text" id="exp-what">—</span></div>
+            <div class="exp-chunk"><span class="exp-tag etag-why">WHY</span><span class="exp-text" id="exp-why">—</span></div>
+            <div class="exp-chunk"><span class="exp-tag etag-how">HOW</span><span class="exp-text" id="exp-how">—</span></div>
+          </div>
+          <div class="partition-strip">
+            <span class="ps-lbl">Partitions:</span>
+            <div id="partition-pills" class="ps-pills"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT 35% -->
+        <div class="viz-right">
+          <div class="vr-card vr-trans-card">
+            <div class="vr-card-title">Transition Table <span class="step-badge" id="trans-badge"></span></div>
+            <div id="trans-table-wrap" class="trans-table-inner"></div>
+          </div>
+          <div class="vr-card vr-result-card">
+            <div class="vr-card-title">Result</div>
+            <div id="result-box"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABLE-FILLING -->
+  <section id="tab-tablefill" class="tab-panel">
+    <div id="tf-empty" class="empty-state">
+      <div class="empty-icon">▦</div>
+      <div class="empty-title">No data yet</div>
+      <div class="empty-sub">Run minimization from <strong>Input DFA</strong> first.</div>
+    </div>
+    <div id="tf-loaded" class="tf-loaded-wrap">
+      <div class="tf-layout">
+
+        <!-- LEFT 50%: table only -->
+        <div class="tf-left">
+          <div class="tf-sec-lbl">Distinguishability Table</div>
+          <p class="tf-desc">Each cell (row p, col q) shows whether states p and q are distinguishable (✗) or equivalent (≡).</p>
+          <div class="tf-legend">
+            <div class="tf-leg-item"><div class="tfl-sw sw-dist"></div><span>Distinguishable ✗</span></div>
+            <div class="tf-leg-item"><div class="tfl-sw sw-equiv"></div><span>Equivalent ≡</span></div>
+            <div class="tf-leg-item"><div class="tfl-sw sw-self"></div><span>Same state —</span></div>
+          </div>
+          <div id="tf-table-wrap" style="overflow-x:auto;margin-top:12px"></div>
+        </div>
+
+        <!-- RIGHT 50%: rules + steps + equiv pairs -->
+        <div class="tf-right">
+          <div class="tf-sec-lbl">Rules of the Table-Filling Method</div>
+          <div class="tf-rules-box">
+            <div class="tf-rule"><span class="tf-rule-num">1</span><div><strong>Base case:</strong> Mark pair (p, q) as distinguishable if exactly one of p, q is an accept state. They are separated by the empty string ε.</div></div>
+            <div class="tf-rule"><span class="tf-rule-num">2</span><div><strong>Inductive step:</strong> Mark (p, q) if there exists a symbol a ∈ Σ such that (δ(p, a), δ(q, a)) is already marked as distinguishable.</div></div>
+            <div class="tf-rule"><span class="tf-rule-num">3</span><div><strong>Repeat</strong> step 2 until no new pairs can be marked in a full pass over the table.</div></div>
+            <div class="tf-rule"><span class="tf-rule-num">4</span><div><strong>Equivalence:</strong> Any unmarked pair (p, q) at the end is equivalent — p and q can be merged into a single state.</div></div>
+          </div>
+
+          <div class="tf-sec-lbl" style="margin-top:18px">Step-by-step marking</div>
+          <div id="tf-steps" class="tf-steps-list"></div>
+
+          <div class="tf-sec-lbl" style="margin-top:16px">Equivalent pairs found</div>
+          <div id="tf-equiv-pairs"></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
